@@ -10,7 +10,7 @@ Java 17 · Maven · TestNG · Selenium WebDriver · Appium
 | --- | --- | --- |
 | Web | Linux x86_64, OpenJDK 21, Maven 3.9.9, Chrome for Testing Headless Shell и ChromeDriver 131.0.6778.204 | Два успешных прогона по 8 проверок. [HTML-отчёт TestNG](reports/web.html) |
 | Android | Appium 2.19.0, UiAutomator2 4.2.3 | На эмуляторе Android 14 прошли 5 из 5 проверок за 96,43 с. Ошибок и пропусков нет. |
-| GitHub Actions | Ubuntu, Chrome и отдельный эмулятор Android 14 | [Запуск 65d2026](https://github.com/OboVladislav/Selenium-and-Appium-UI-tests/actions/runs/52147945042) завершил веб-тесты и мобильные тесты успешно. При остановке эмулятора задание Android превысило лимит времени. В обновлённом workflow загрузка отчёта выполняется до остановки. |
+| GitHub Actions | Ubuntu, Chrome и отдельный эмулятор Android 14 | [Запуск 65d2026](https://github.com/OboVladislav/Selenium-and-Appium-UI-tests/actions/runs/52147945042) завершил веб-тесты и мобильные тесты успешно. При остановке эмулятора задание Android превысило лимит времени. Обновлённый сценарий ограничивает время остановки и проверяет пять результатов TestNG. |
 
 Для просмотра примера откройте reports/web.html в браузере после скачивания проекта. При каждом запуске Maven создаёт новый отчёт в target/surefire-reports/index.html и XML-файлы в том же каталоге.
 
@@ -32,15 +32,9 @@ Java 17 · Maven · TestNG · Selenium WebDriver · Appium
 
 ## Запуск в GitHub Actions
 
-При push в репозиторий запускаются два независимых задания. В разделе Actions → UI tests можно повторить запуск через Run workflow. Веб-задание использует Chrome. Мобильное создаёт Pixel 6 с Android 14 (API 34, Google APIs, x86_64), устанавливает APK с проверкой SHA-256, запускает Appium и Maven. Отчёты web-report и android-report доступны в Artifacts конкретного запуска. Если Android не стартует, проверьте шаг установки APK и target/appium.log.
+При push в репозиторий запускаются два независимых задания. В разделе Actions → UI tests можно повторить запуск через Run workflow. Веб-задание использует Chrome. Мобильное создаёт Pixel 6 с Android 14 (API 34, Google APIs, x86_64), устанавливает APK с проверкой SHA-256, запускает Appium и Maven. Отчёты web-report и android-report доступны в Artifacts конкретного запуска. При сбое откройте шаг Run Wikipedia on Android 14. После старта тестового скрипта в отчёт также попадают журналы Appium и Android, если они доступны.
 
-Для публикации из распакованного архива на Windows нужны [Git](https://git-scm.com/download/win) и [GitHub CLI](https://cli.github.com/). Если хотите создать **публичный** репозиторий selenium-wikipedia-ui-tests, откройте PowerShell в каталоге с pom.xml и выполните один раз:
-
-```powershell
-.\scripts\publish.cmd
-```
-
-Скрипт предложит войти в GitHub, если требуется, настроит Git в папке проекта, создаст коммит и отправит его в новый репозиторий. Для загрузки workflow нужна авторизация с правом workflow. Если хотите ограничить доступ, создайте приватный репозиторий вручную и предоставьте доступ проверяющему.
+Для обновления существующего репозитория распакуйте архив в каталог с pom.xml с заменой файлов. Отправьте изменения через git push. Проверьте зелёные статусы обоих заданий и наличие двух отчётов. Повторный запуск старого коммита использует старую конфигурацию.
 
 ## Локальный запуск веб-тестов
 
