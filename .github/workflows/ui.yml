@@ -39,8 +39,15 @@ jobs:
           appium driver install uiautomator2@4.2.3
       - name: Enable KVM for the runner
         run: sudo chown "$USER" /dev/kvm
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
+          accept-android-sdk-licenses: false
       - name: Prepare Android 14
         run: |
+          command -v sdkmanager
+          command -v avdmanager
+          command -v adb
           echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
           sdkmanager --install "platform-tools" "emulator" "system-images;android-34;google_apis;x86_64"
           avdmanager create avd --force --name wiki --device pixel_6 --package "system-images;android-34;google_apis;x86_64" <<< "no"
