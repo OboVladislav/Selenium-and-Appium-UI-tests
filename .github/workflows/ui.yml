@@ -39,14 +39,29 @@ jobs:
           appium driver install uiautomator2@4.2.3
       - name: Enable KVM for the runner
         run: sudo chown "$USER" /dev/kvm
-      - uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          arch: x86_64
-          target: google_apis
-          profile: pixel_6
-          disable-animations: true
-          script: bash scripts/android.sh
+      - name: Prepare Android 14
+        run: |
+          echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
+          sdkmanager --install "platform-tools" "emulator" "system-images;android-34;google_apis;x86_64"
+          avdmanager create avd --force --name wiki --device pixel_6 --package "system-images;android-34;google_apis;x86_64" <<< "no"
+      - name: Start emulator
+        timeout-minutes: 7
+        run: |
+          mkdir -p target
+          nohup emulator -avd wiki -port 5554 -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -camera-back none > target/emulator.log 2>&1 < /dev/null &
+          echo "$!" > target/emulator.pid
+          adb -s emulator-5554 wait-for-device
+          until [[ "$(adb -s emulator-5554 shell getprop sys.boot_completed | tr -d '\r')" == 1 ]]; do
+            kill -0 "$(cat target/emulator.pid)" || { tail -60 target/emulator.log; exit 1; }
+            sleep 3
+          done
+          adb -s emulator-5554 shell input keyevent 82
+          for scale in window_animation_scale transition_animation_scale animator_duration_scale; do
+            adb -s emulator-5554 shell settings put global "$scale" 0
+          done
+      - name: Run Wikipedia tests
+        timeout-minutes: 12
+        run: bash scripts/android.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -54,3 +69,17 @@ jobs:
           path: |
             target/surefire-reports/
             target/appium.log
+            target/emulator.log
+      - name: Stop emulator
+        if: always()
+        timeout-minutes: 1
+        run: |
+          if [[ -s target/emulator.pid ]]; then
+            pid=$(cat target/emulator.pid)
+            timeout -k 2s 10s adb -s emulator-5554 emu kill || echo "Emulator did not confirm shutdown"
+            for attempt in {1..10}; do
+              kill -0 "$pid" 2>/dev/null || exit 0
+              sleep 1
+            done
+            kill -KILL "$pid" 2>/dev/null || true
+          fi

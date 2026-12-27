@@ -9,8 +9,8 @@ Java 17 · Maven · TestNG · Selenium WebDriver · Appium
 | Набор | Окружение | Результат |
 | --- | --- | --- |
 | Web | Linux x86_64, OpenJDK 21, Maven 3.9.9, Chrome for Testing Headless Shell и ChromeDriver 131.0.6778.204 | Два успешных прогона по 8 проверок. [HTML-отчёт TestNG](reports/web.html) |
-| Android | Appium 2.19.0, UiAutomator2 4.2.3 | Сервер вернул ready=true. Код скомпилирован, TestNG обнаружил 5 вызовов в режиме dry run. На устройстве не запускались |
-| GitHub Actions | Ubuntu, Chrome и отдельный эмулятор Android 14 | Конфигурация подготовлена. Результаты появятся после запуска workflow |
+| Android | Appium 2.19.0, UiAutomator2 4.2.3 | На эмуляторе Android 14 прошли 5 из 5 проверок за 96,43 с. Ошибок и пропусков нет. |
+| GitHub Actions | Ubuntu, Chrome и отдельный эмулятор Android 14 | [Запуск 65d2026](https://github.com/OboVladislav/Selenium-and-Appium-UI-tests/actions/runs/52147945042) завершил веб-тесты и мобильные тесты успешно. При остановке эмулятора задание Android превысило лимит времени. В обновлённом workflow загрузка отчёта выполняется до остановки. |
 
 Для просмотра примера откройте reports/web.html в браузере после скачивания проекта. При каждом запуске Maven создаёт новый отчёт в target/surefire-reports/index.html и XML-файлы в том же каталоге.
 
