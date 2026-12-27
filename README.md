@@ -1,92 +1,61 @@
 # UI-тесты The Internet и Wikipedia
 
-Java 17 · Maven · TestNG · Selenium WebDriver · Appium
+Проект содержит 13 автоматизированных проверок на Java и TestNG. Для сайта используется Selenium WebDriver, для Android — Appium с драйвером UiAutomator2.
 
-Проект проверяет [The Internet](https://the-internet.herokuapp.com/) и официальное приложение Wikipedia для Android. Веб-тесты работают отдельно от Appium. Для всех сценариев используются явные ожидания и Page Object.
-
-## Результаты проверки
-
-| Набор | Окружение | Результат |
+| Что тестируем | Сценарии | Проверено |
 | --- | --- | --- |
-| Web | Linux x86_64, OpenJDK 21, Maven 3.9.9, Chrome for Testing Headless Shell и ChromeDriver 131.0.6778.204 | Два успешных прогона по 8 проверок. [HTML-отчёт TestNG](reports/web.html) |
-| Android | Appium 2.19.0, UiAutomator2 4.2.3 | На эмуляторе Android 14 прошли 5 из 5 проверок за 96,43 с. Ошибок и пропусков нет. |
-| GitHub Actions | Ubuntu, Chrome и отдельный эмулятор Android 14 | [Запуск 65d2026](https://github.com/OboVladislav/Selenium-and-Appium-UI-tests/actions/runs/52147945042) завершил веб-тесты и мобильные тесты успешно. При остановке эмулятора задание Android превысило лимит времени. Обновлённый сценарий ограничивает время остановки и проверяет пять результатов TestNG. |
+| [The Internet](https://the-internet.herokuapp.com/) | Переход по ссылке, флажки, выпадающий список, добавление и удаление кнопок, динамическая загрузка, диалоговые окна | Chrome 131 на Linux, 8 из 8 |
+| Wikipedia для Android | Пустая история, поиск Paris и London, очистка поиска, открытие статьи и проверка заголовка | Эмулятор Pixel 6, Android 14, 5 из 5 |
 
-Для просмотра примера откройте reports/web.html в браузере после скачивания проекта. При каждом запуске Maven создаёт новый отчёт в target/surefire-reports/index.html и XML-файлы в том же каталоге.
+## Быстрый запуск через GitHub Actions
 
-## Покрытие
+Откройте [Actions → UI tests](https://github.com/OboVladislav/Selenium-and-Appium-UI-tests/actions/workflows/ui.yml) и нажмите **Run workflow**. Оба набора также запускаются при каждом push. GitHub автоматически настраивает браузер и эмулятор.
 
-| Набор | Действие | Ожидаемый результат |
-| --- | --- | --- |
-| Web | Перейти по ссылке Checkboxes | Совпадают путь и заголовок |
-| Web | Отметить первый флажок | Второй остаётся отмеченным |
-| Web | Выбрать значения 1 и 2 через DataProvider | Выбраны Option 1 и Option 2 соответственно |
-| Web | Добавить две кнопки и удалить одну | Осталась одна кнопка |
-| Web | Запустить динамическую загрузку | Появляется Hello World! |
-| Web | Ввести текст в JS Prompt | Отображается введённый текст |
-| Web | Отменить JS Confirm | На странице отображается You clicked: Cancel |
-| Android | Пропустить знакомство и перейти в поиск | На чистом устройстве виден экран пустой истории |
-| Android | Найти Paris и London через DataProvider | В выдаче есть точный заголовок каждой статьи |
-| Android | Очистить поиск London | Запрос и результаты исчезли |
-| Android | Открыть Paris из выдачи | В WebView виден заголовок Paris |
+## Локальный запуск
 
-## Запуск в GitHub Actions
+Понадобятся JDK 17 или 21, Maven 3.9+ и интернет. Команды для PowerShell выполняйте из папки с `pom.xml`.
 
-При push в репозиторий запускаются два независимых задания. В разделе Actions → UI tests можно повторить запуск через Run workflow. Веб-задание использует Chrome. Мобильное создаёт Pixel 6 с Android 14 (API 34, Google APIs, x86_64), устанавливает APK с проверкой SHA-256, запускает Appium и Maven. Отчёты web-report и android-report доступны в Artifacts конкретного запуска. При сбое откройте шаг Run Wikipedia on Android 14. После старта тестового скрипта в отчёт также попадают журналы Appium и Android, если они доступны.
+### Веб-тесты
 
-Для обновления существующего репозитория распакуйте архив в каталог с pom.xml с заменой файлов. Отправьте изменения через git push. Проверьте зелёные статусы обоих заданий и наличие двух отчётов. Повторный запуск старого коммита использует старую конфигурацию.
+Установите Google Chrome и выполните `mvn test`. Selenium Manager подберёт драйвер автоматически. Чтобы видеть окно браузера, используйте `mvn test "-Dheadless=false"`.
 
-## Локальный запуск веб-тестов
+### Android
 
-Установите JDK 17 или 21, Maven 3.9+ и Google Chrome. Проверьте версии через java -version и mvn -version. При первом запуске нужен интернет для загрузки зависимостей и ChromeDriver через Selenium Manager. Команды выполняются из корня проекта.
+**Используйте отдельный эмулятор.** Перед каждой проверкой Appium сбрасывает данные Wikipedia.
 
-```powershell
-mvn test
-mvn test "-Dheadless=false"
-```
-
-Первая команда выполняет 8 проверок без окна браузера. Вторая повторяет их с видимым окном.
-
-## Локальный запуск Android
-
-Используйте отдельный тестовый эмулятор. **Перед каждым тестом Appium сбрасывает данные Wikipedia**, включая локальные списки и настройки. Не используйте устройство с личными данными.
-
-1. Установите JDK и Maven, Node.js 22 с npm и Android Studio. Через SDK Manager добавьте Platform Tools, Build Tools, Emulator и образ Google APIs API 34 x86_64. Укажите JAVA_HOME и ANDROID_HOME, добавьте %ANDROID_HOME%\platform-tools в PATH.
-2. В Device Manager создайте Pixel 6 с этим образом. Запустите его, выберите English (United States), разблокируйте экран и проверьте интернет. Команда adb devices должна показать emulator-5554 со статусом device.
-3. В PowerShell установите сервер и драйвер один раз. Скачайте [официальный APK](https://releases.wikimedia.org/mobile/android/wikipedia/stable/wikipedia-2.7.50515-r-2024-12-17.apk) и запустите сервер следующими командами.
+1. Установите Node.js 22 с npm и Android Studio. В SDK Manager установите Platform Tools, Build Tools и Android Emulator. Задайте `JAVA_HOME` и `ANDROID_HOME`, добавьте `%ANDROID_HOME%\platform-tools` в `PATH`.
+2. В Device Manager создайте и запустите Pixel 6 с образом Android 14 (API 34, Google APIs, x86_64). Выберите English (United States). Проверьте подключение командой `adb devices`.
+3. Скачайте [официальный APK Wikipedia](https://releases.wikimedia.org/mobile/android/wikipedia/stable/wikipedia-2.7.50515-r-2024-12-17.apk) в папку проекта под именем `wikipedia.apk`. При первой настройке выполните команды ниже.
 
 ```powershell
 npm.cmd install -g appium@2.19.0
 appium.cmd driver install uiautomator2@4.2.3
-appium.cmd driver doctor uiautomator2
-$url = "https://releases.wikimedia.org/mobile/android/wikipedia/stable/wikipedia-2.7.50515-r-2024-12-17.apk"
-Invoke-WebRequest $url -OutFile wikipedia.apk
-if ((Get-FileHash wikipedia.apk).Hash -ne "7af18c3c27956d1833294597bb605a8fbe922d83447131f7820944778f8dd917") { throw "APK checksum mismatch" }
 adb -s emulator-5554 install -r -g wikipedia.apk
-appium.cmd --address 127.0.0.1
 ```
 
-4. Оставьте сервер запущенным. Во втором окне PowerShell откройте каталог с pom.xml и выберите нужную команду.
+Запустите сервер командой `appium.cmd --address 127.0.0.1`. Во втором окне PowerShell запустите мобильные тесты.
 
 ```powershell
 mvn test "-Dgroups=mobile"
-mvn test "-Dgroups=web,mobile"
 ```
 
-Первая запускает 5 мобильных проверок, вторая — все 13. После завершения остановите сервер сочетанием Ctrl+C.
+Для всех 13 проверок используйте `mvn test "-Dgroups=web,mobile"`.
 
-## Настройки и структура
+## Параметры запуска
 
-Параметры передаются через Maven, например `mvn test "-Dgroups=mobile" "-Dudid=emulator-5556" "-Dtimeout=45"`. При смене устройства замените серийный номер и в команде adb install.
+Если `adb devices` показывает другой номер, замените его в команде установки APK и передайте через `-Dudid`. Параметр `-Dtimeout` задаёт время ожидания элемента в секундах. По умолчанию оно равно 30.
 
-| Свойство | По умолчанию | Назначение |
-| --- | --- | --- |
-| groups | web | Группа TestNG |
-| timeout | 30 | Ожидание элемента в секундах |
-| baseUrl | https://the-internet.herokuapp.com | Адрес без завершающего слеша |
-| headless | true | Запуск Chrome без окна |
-| chrome.binary | определяется автоматически | Путь к исполняемому файлу Chrome |
-| udid | emulator-5554 | Серийный номер из adb devices |
-| appiumUrl | http://127.0.0.1:4723 | Адрес Appium 2 |
+```powershell
+mvn test "-Dgroups=mobile" "-Dudid=emulator-5556" "-Dtimeout=45"
+```
 
-В src/test/java/qa общий класс Page содержит явные ожидания. В pages/web и pages/mobile находятся локаторы и действия, в tests/web и tests/mobile — проверки, наборы данных и управление сессиями. Версии библиотек зафиксированы в pom.xml. Сценарии зависят от доступности внешних сайтов и разметки выбранной версии APK.
+## Структура проекта
+
+- `src/test/java/qa/pages` — локаторы и действия на страницах сайта и экранах приложения (Page Object).
+- `src/test/java/qa/tests` — тесты, наборы данных и управление драйверами.
+- `pom.xml` — зависимости и настройки Maven.
+
+## Отчёты
+
+- Локально откройте `target/surefire-reports/index.html`. В репозитории есть [пример веб-отчёта](reports/web.html).
+- В GitHub Actions откройте нужный запуск и скачайте `web-report` и `android-report` из раздела **Artifacts**.
